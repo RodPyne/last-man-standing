@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NRL 2027 Last Man Standing</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#0b1f3a;--mut:#5b6b82;--line:#d9e1ec;--navy:#0b1f3a;--g:#00a650;--r:#d8353f;--a:#e0a100;--tint:#e6f6ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08121f;--card:#101e31;--ink:#e8eef7;--mut:#93a4bb;--line:#223653;--tint:#10301f}}
+:root[data-theme="dark"]{--bg:#08121f;--card:#101e31;--ink:#e8eef7;--mut:#93a4bb;--line:#223653;--tint:#10301f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 16px;border-bottom:4px solid var(--g)}
+header h1{margin:0;font-size:20px;letter-spacing:.5px;text-transform:uppercase}header small{color:#9fd8b8}
+nav{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;color:var(--mut);font:600 14px inherit;padding:8px 14px;border-radius:20px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--g);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:15px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--navy);color:#fff;border-radius:12px;padding:12px}.kpi b{display:block;font-size:28px;color:#4be08c}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}.bar span:first-child{width:90px;flex:none}
+.bar i{display:block;height:14px;background:var(--g);border-radius:3px}.bar.r i{background:var(--r)}
+.wrap{overflow-x:auto}table{border-collapse:collapse;font-size:12.5px;width:100%}
+th,td{border:1px solid var(--line);padding:4px 6px;text-align:center;white-space:nowrap}th{background:var(--navy);color:#fff;position:sticky;top:0}
+td.n{text-align:left;font-weight:600}.w{background:#bfeccf;color:#064}.l{background:#f6c5c8;color:#7a0d14}.b{background:#f8e3a2;color:#6b4d00}.p{background:#e1e7ef;color:#475;}
+.out td.n{text-decoration:line-through;color:var(--mut)}
+button.pri,select,input{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.pri{background:var(--g);color:#fff;border:0;font-weight:700;cursor:pointer}button.pri:disabled{opacity:.45}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0}
+.t{padding:10px;border:2px solid var(--line);border-radius:10px;cursor:pointer;text-align:center;font-weight:600;background:var(--card);color:var(--ink)}
+.t.sel{border-color:var(--g);background:var(--tint)}.t.dis{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.chip{display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px;margin:2px;background:var(--line)}.chip.u{background:#f6c5c8;color:#7a0d14}
+.mut{color:var(--mut);font-size:13px}.msg{padding:10px;border-radius:8px;background:var(--tint);margin:8px 0}.warn{background:#f8e3a2;color:#4a3500}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+svg text{fill:var(--mut);font-size:11px}
+</style></head><body>
+<header><h1>NRL 2027 &middot; Last Man Standing</h1><small id="sub">Loading…</small></header>
+<div id="toast" style="position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0b1f3a;color:#fff;padding:10px 16px;border-radius:10px;border:2px solid #00a650;z-index:9;display:none;max-width:90%"></div>
+<nav id="nav"></nav><main id="app"></main>
+<script>
+const TEAMS=["Bears","Broncos","Bulldogs","Cowboys","Dolphins","Dragons","Eels","Knights","Panthers","Rabbitohs","Raiders","Roosters","Sea Eagles","Sharks","Storm","Titans","Tigers","Warriors"];
+const FIX=["Eels v Titans|Storm v Tigers|Roosters v Broncos|Warriors v Bulldogs|Dragons v Cowboys|Dolphins v Sharks|Knights v Panthers|Bears v Sea Eagles|Raiders v Rabbitohs", "Eels v Bulldogs|Dragons v Dolphins|Rabbitohs v Roosters|Storm v Knights|Bears v Raiders|Broncos v Tigers|Sea Eagles v Sharks|Warriors v Panthers|Cowboys v Titans", "Dolphins v Storm|Roosters v Eels|Broncos v Cowboys|Rabbitohs v Sea Eagles|Titans v Bulldogs|Raiders v Panthers|Knights v Warriors|Sharks v Dragons|Tigers v Bears", "Storm v Roosters|Bulldogs v Rabbitohs|Sea Eagles v Titans|Panthers v Dolphins|Cowboys v Warriors|Broncos v Knights|Dragons v Bears|Raiders v Sharks|Tigers v Eels", "Sea Eagles v Knights|Warriors v Roosters|Dolphins v Rabbitohs|Panthers v Sharks|Tigers v Bulldogs|Titans v Broncos|Bears v Storm|Eels v Dragons|Cowboys v Raiders", "Roosters v Panthers|Knights v Raiders|Dolphins v Broncos|Sharks v Tigers|Rabbitohs v Dragons|Bulldogs v Cowboys|Storm v Warriors|Eels v Sea Eagles|Bears v Titans", "Broncos v Roosters|Cowboys v Knights|Dolphins v Bulldogs|Sharks v Eels|Rabbitohs v Titans|Raiders v Storm|Tigers v Warriors|Sea Eagles v Bears|Dragons v Panthers", "Knights v Dolphins|Titans v Raiders|Broncos v Eels|Cowboys v Tigers|Panthers v Sea Eagles|Warriors v Sharks|Roosters v Dragons|Storm v Rabbitohs|Bulldogs v Bears", "Knights v Tigers|Eels v Panthers|Dragons v Raiders|Titans v Roosters|Bulldogs v Sharks|Storm v Sea Eagles|Dolphins v Warriors|Bears v Cowboys", "Broncos v Rabbitohs|Sharks v Titans|Panthers v Bulldogs|Raiders v Bears|Tigers v Dolphins|Knights v Roosters|Cowboys v Eels|Dragons v Storm", "Panthers v Broncos|Tigers v Raiders|Roosters v Dolphins|Bears v Eels|Rabbitohs v Cowboys|Sharks v Storm|Titans v Sea Eagles|Warriors v Dragons|Bulldogs v Knights", "Eels v Raiders|Bears v Tigers|Rabbitohs v Sharks|Sea Eagles v Bulldogs|Warriors v Broncos", "Knights v Eels|Raiders v Titans|Dragons v Rabbitohs|Cowboys v Panthers|Roosters v Bears|Storm v Dolphins|Broncos v Sharks", "Tigers v Knights|Sea Eagles v Dragons|Bulldogs v Roosters|Panthers v Warriors|Broncos v Titans|Storm v Raiders|Dolphins v Cowboys", "Bears v Rabbitohs|Dolphins v Sea Eagles|Sharks v Knights|Panthers v Tigers|Dragons v Warriors|Bulldogs v Eels", "Raiders v Sea Eagles|Warriors v Bears|Cowboys v Sharks|Roosters v Storm|Titans v Panthers|Rabbitohs v Broncos|Eels v Dolphins", "Knights v Bears|Warriors v Storm|Tigers v Cowboys|Titans v Dolphins|Dragons v Bulldogs|Sea Eagles v Rabbitohs|Raiders v Broncos|Panthers v Roosters", "Eels v Warriors|Rabbitohs v Knights|Sharks v Roosters|Cowboys v Dragons|Bulldogs v Tigers", "Storm v Cowboys|Raiders v Dragons|Sharks v Panthers|Broncos v Warriors|Titans v Knights|Sea Eagles v Eels|Bears v Dolphins", "Storm v Bulldogs|Panthers v Rabbitohs|Roosters v Sea Eagles|Dolphins v Raiders|Bears v Broncos|Tigers v Titans|Knights v Sharks", "Rabbitohs v Eels|Sea Eagles v Dolphins|Panthers v Storm|Warriors v Knights|Titans v Cowboys|Bulldogs v Raiders|Broncos v Dragons|Roosters v Tigers", "Titans v Storm|Warriors v Sea Eagles|Rabbitohs v Bulldogs|Sharks v Bears|Dolphins v Roosters|Cowboys v Broncos|Dragons v Knights|Eels v Tigers", "Bulldogs v Panthers|Sharks v Rabbitohs|Storm v Broncos|Titans v Bears|Raiders v Warriors|Eels v Roosters|Tigers v Dragons|Sea Eagles v Cowboys", "Rabbitohs v Storm|Warriors v Eels|Broncos v Panthers|Cowboys v Dolphins|Roosters v Raiders|Bears v Bulldogs|Knights v Titans|Dragons v Sharks|Tigers v Sea Eagles", "Panthers v Eels|Raiders v Cowboys|Roosters v Bulldogs|Rabbitohs v Tigers|Broncos v Dolphins|Storm v Sharks|Titans v Warriors|Knights v Sea Eagles|Bears v Dragons", "Sharks v Raiders|Warriors v Rabbitohs|Bulldogs v Broncos|Dragons v Titans|Cowboys v Roosters|Tigers v Panthers|Eels v Knights|Dolphins v Bears|Sea Eagles v Storm", "Bulldogs v Dragons|Raiders v Tigers|Roosters v Rabbitohs|Knights v Cowboys|Sharks v Warriors|Sea Eagles v Broncos|Panthers v Bears|Eels v Storm|Dolphins v Titans"];
+const R=27,rk=n=>"r"+n;
+let confirmId=null,pend=false,db,user,uid,isAdmin=false,tab="dash",S={cfg:{cut:{},byes:{}},res:{},rev:{},players:{},removed:{},mine:{rounds:{}},picks:{}},selRound=null,selTeam=null,adminRound=1,loaded=false;
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display="none",4000)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const fmt=iso=>iso?new Date(iso).toLocaleString([], {weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"not set";
+
+function compute(){
+  const ids=Object.keys(S.players);let alive=new Set(ids),prev={},out={},cnt=[],resets=[],elim={},pop={},last=0;
+  for(let n=1;n<=R;n++){const res=S.res[rk(n)],rv=S.rev[rk(n)];
+    if(rv)Object.values(rv.picks||{}).forEach(p=>pop[p.t]=(pop[p.t]||0)+1);
+    if(!res)continue;last=n;const win=res.win||[],byes=(S.cfg.byes[rk(n)]||[]);const before=[...alive],after=new Set();
+    before.forEach(id=>{const p=rv&&rv.picks&&rv.picks[id],t=p&&p.t;let ok=t&&win.includes(t)&&!byes.includes(t)&&prev[id]!==t;
+      if(t)prev[id]=t;
+      if(ok)after.add(id);else{out[id]={r:n,t:t||"(no pick)"};if(t)elim[t]=(elim[t]||0)+1;}});
+    if(before.length&&!after.size){resets.push(n);before.forEach(id=>delete out[id]);cnt.push(before.length);}
+    else{alive=after;cnt.push(after.size);}
+  }
+  ids.forEach(id=>{if(out[id]&&alive.has(id))alive.delete(id)});
+  return{alive,out,cnt,resets,elim,pop,last};
+}
+function status(n,id,C){const res=S.res[rk(n)],rv=S.rev[rk(n)],p=rv&&rv.picks&&rv.picks[id];if(!p)return res?["l","—"]:["p",""];
+  if(!res)return["p",p.t];const byes=S.cfg.byes[rk(n)]||[];if(byes.includes(p.t))return["b",p.t];return[res.win.includes(p.t)?"w":"l",p.t];}
+
+function render(){
+  const ae=document.activeElement;if(tab==="adm"&&ae&&ae.id==="cut"){pend=true;return}pend=false;
+  const C=compute();$("sub").textContent=loaded?`${C.alive.size} of ${Object.keys(S.players).length} standing · ${C.last?"after round "+C.last:"season not started"}`:"Loading…";
+  const tabs=[["dash","Dashboard"],["sel","Selections"],["pick","My pick"]];if(isAdmin)tabs.push(["adm","Admin"]);
+  $("nav").innerHTML=tabs.map(([k,l])=>`<button class="${tab===k?"on":""}" onclick="tab='${k}';render()">${l}</button>`).join("");
+  $("app").innerHTML=!loaded?'<p class="mut">Loading…</p>':({dash:dash,sel:sel,pick:pick,adm:adm}[tab])(C);
+}
+function bars(obj,cls,empty){const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,10),m=Math.max(1,...e.map(x=>x[1]));
+  return e.length?e.map(([k,v])=>`<div class="bar ${cls||""}"><span>${esc(k)}</span><i style="width:${v/m*60}%"></i><b>${v}</b></div>`).join(""):`<p class="mut">${empty}</p>`;}
+function line(cnt,total){if(!cnt.length)return'<p class="mut">Appears after the first round is completed.</p>';
+  const W=640,H=180,pad=30,mx=Math.max(total,1),pts=[total,...cnt].map((v,i,a)=>[pad+i*(W-pad*2)/Math.max(a.length-1,1),H-pad-(v/mx)*(H-pad*2)]);
+  return`<svg viewBox="0 0 ${W} ${H}" width="100%"><polyline fill="none" stroke="#00a650" stroke-width="3" points="${pts.map(p=>p.join(",")).join(" ")}"/>${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#00a650"/><text x="${p[0]-6}" y="${H-8}">${i?"R"+i:"Start"}</text><text x="${p[0]-6}" y="${p[1]-8}">${[total,...cnt][i]}</text>`).join("")}</svg>`;}
+function dash(C){const tot=Object.keys(S.players).length,nx=Math.min(R,(C.last||0)+1);
+  const rem=[...C.alive].map(i=>esc(S.players[i].name)).sort().join(", ")||"—";
+  return`<div class="kpis"><div class="kpi">Standing<b>${C.alive.size}</b></div><div class="kpi">Entered<b>${tot}</b></div><div class="kpi">Rounds played<b>${C.last}</b></div><div class="kpi">Next cut-off<b style="font-size:15px">R${nx}<br>${fmt(S.cfg.cut[rk(nx)])}</b></div></div>
+  ${C.resets.length?`<div class="msg warn">Everyone was knocked out in round ${C.resets.join(", ")}, so all players returned.</div>`:""}
+  <div class="card"><h2>Players standing by round</h2>${line(C.cnt,tot)}</div>
+  <div class="card"><h2>Most popular picks (revealed rounds)</h2>${bars(C.pop,"","No picks revealed yet.")}</div>
+  <div class="card"><h2>Teams that eliminated the most players</h2>${bars(C.elim,"r","No eliminations yet.")}</div>
+  <div class="card"><h2>Still standing</h2><p>${rem}</p></div>`;}
+function sel(C){const ids=Object.keys(S.players).sort((a,b)=>(C.alive.has(b)-C.alive.has(a))||S.players[a].name.localeCompare(S.players[b].name));
+  const rows=ids.map(id=>{const used=[];const tds=[...Array(R)].map((_,i)=>{const[c,t]=status(i+1,id,C);if(t&&t!=="—")used.push(t);return`<td class="${c}">${esc(t)}</td>`}).join("");
+    return`<tr class="${C.alive.has(id)?"":"out"}"><td class="n" title="Used: ${esc(used.join(", "))}">${esc(S.players[id].name)}</td><td>${C.alive.has(id)?"In":"Out R"+C.out[id].r}</td>${tds}</tr>`}).join("");
+  return`<div class="card"><h2>Selections</h2><p class="mut">Picks appear for a round after cut-off, once the admin has revealed them. Green = won, red = lost/drawn/no pick, amber = bye.</p><div class="wrap"><table><tr><th>Player</th><th>Status</th>${[...Array(R)].map((_,i)=>`<th>R${i+1}</th>`).join("")}</tr>${rows||'<tr><td colspan="29">No players yet</td></tr>'}</table></div></div>`;}
+function pick(C){const me=S.players[uid];
+  if(S.removed[uid])return`<div class="card"><h2>Removed</h2><p>The competition admin has removed you from this competition. Please contact them if this is a mistake.</p></div>`;
+  if(!me)return`<div class="card"><h2>Join the competition</h2><div class="row"><input id="nm" placeholder="Your name" maxlength="30"><button class="pri" onclick="join()">Enter</button></div></div>`;
+  if(selRound==null){selRound=1;while(selRound<R&&S.res[rk(selRound)])selRound++;}
+  const n=selRound,cut=S.cfg.cut[rk(n)],closed=!cut||Date.now()>=new Date(cut).getTime(),mine=S.mine.rounds||{},cur=mine[rk(n)],prev=mine[rk(n-1)]&&mine[rk(n-1)].t;
+  const used=Object.values(mine).map(x=>x.t),byes=S.cfg.byes[rk(n)]||[],out=C.out[uid]&&!C.alive.has(uid);
+  if(selTeam==null)selTeam=cur?cur.t:null;
+  return`<div class="card"><h2>Your pick, ${esc(me.name)}</h2>
+  <div class="row"><label>Round <select onchange="selRound=+this.value;selTeam=null;render()">${[...Array(R)].map((_,i)=>`<option ${i+1===n?"selected":""}>${i+1}</option>`).join("")}</select></label><span class="mut">Cut-off: ${fmt(cut)}</span></div>
+  ${out?`<div class="msg warn">You were knocked out in round ${C.out[uid].r}.</div>`:""}
+  ${cur?`<div class="msg">Current pick: <b>${esc(cur.t)}</b> (only you and the admin can see this until cut-off)</div>`:""}
+  ${closed?`<div class="msg warn">${cut?"Picks are closed for this round.":"The admin hasn't set a cut-off for this round yet."}</div>`:""}
+  <div class="teams">${TEAMS.map(t=>{const d=closed||t===prev;return`<button class="t ${t===selTeam?"sel":""} ${t===prev?"dis":""}" ${d?"disabled":""} onclick="selTeam='${t}';render()">${t}</button>`}).join("")}</div>
+  ${byes.includes(selTeam)?'<div class="msg warn">That team has a bye. You would be out.</div>':""}
+  ${prev?`<p class="mut">You can't pick ${esc(prev)} again (your round ${n-1} pick).</p>`:""}
+  <p class="mut"><b>Round ${n} matches:</b> ${esc(FIX[n-1].split("|").join(" \u00b7 "))}${byes.length?`<br><b>On bye:</b> ${esc(byes.join(", "))}`:""}</p>
+  <button class="pri" ${closed||!selTeam?"disabled":""} onclick="save()">${cur?"Change pick":"Lock in pick"}</button>
+  <p class="mut">Used teams: ${used.map(t=>`<span class="chip u">${esc(t)}</span>`).join("")||"none yet"}<br>Available: ${TEAMS.filter(t=>!used.includes(t)).map(t=>`<span class="chip">${t}</span>`).join("")}</p></div>`;}
+function adm(){const n=adminRound,cut=S.cfg.cut[rk(n)]||"",byes=S.cfg.byes[rk(n)]||[],win=(S.res[rk(n)]||{}).win||[],pk=Object.keys(S.picks).filter(u=>S.picks[u].rounds&&S.picks[u].rounds[rk(n)]).length,rev=!!S.rev[rk(n)];
+  const loc=cut?new Date(new Date(cut)-new Date(cut).getTimezoneOffset()*6e4).toISOString().slice(0,16):"";
+  const cb=(nm,arr)=>TEAMS.map(t=>`<label style="display:inline-block;margin:3px 8px 3px 0"><input type="checkbox" name="${nm}" value="${t}" ${arr.includes(t)?"checked":""}> ${t}</label>`).join("");
+  return`<div class="card"><h2>Admin: round <select onchange="adminRound=+this.value;render()">${[...Array(R)].map((_,i)=>`<option ${i+1===n?"selected":""}>${i+1}</option>`).join("")}</select></h2>
+  <p><b>1. Cut-off</b> (first kick-off, your local time)</p><div class="row"><input type="datetime-local" id="cut" value="${loc}"><button class="pri" onclick="saveCut()">Save</button></div>
+  <p><b>2. Teams on bye</b></p>${cb("bye",byes)}<div class="row"><button class="pri" onclick="saveByes()">Save byes</button></div>
+  <p><b>3. After cut-off: reveal picks</b> (${pk} submitted${rev?", already revealed":""}). Late or missing picks are excluded.</p><button class="pri" onclick="reveal()">${rev?"Re-reveal":"Reveal"} round ${n} picks</button>
+  <p><b>4. Winning teams</b> (anyone else, including draws, is out)</p>${cb("win",win)}<div class="row"><button class="pri" onclick="saveRes()">Save results</button><button onclick="clearRes()" style="padding:9px 12px">Clear results</button></div>
+  <p class="mut">Picks are stored so that only you (as owner/editor) can read them before reveal. Cut-offs rely on players' device clocks; the reveal step ignores picks stamped after cut-off.</p></div><div class="card"><h2>Admin: players (${Object.keys(S.players).length})</h2>${Object.entries(S.players).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([id,p])=>`<div class="row"><span style="min-width:160px">${esc(p.name)}</span>${confirmId===id?`<button class="pri" style="background:#d8353f" onclick="removePlayer('${id}')">Confirm remove</button><button onclick="confirmId=null;render()" style="padding:9px 12px">Cancel</button>`:`<button onclick="confirmId='${id}';render()" style="padding:9px 12px">Remove</button>`}</div>`).join("")||'<p class="mut">No players yet</p>'}${Object.keys(S.removed).length?`<p><b>Removed</b></p>${Object.entries(S.removed).map(([id,p])=>`<div class="row"><span style="min-width:160px;text-decoration:line-through">${esc(p.name)}</span><button onclick="restorePlayer('${id}')" style="padding:9px 12px">Restore</button></div>`).join("")}`:""}<p class="mut">Removing a player takes them out of the table, dashboard and counts. Their picks are kept, and you can restore them.</p></div>`;}
+const chk=nm=>[...document.querySelectorAll(`input[name=${nm}]:checked`)].map(e=>e.value);
+async function patchCfg(kind,key,val){const ref=db.doc("config/main"),cur=(await ref.get()).data()||{};
+  const cfg={cut:{...(cur.cut||{})},byes:{...(cur.byes||{})}};cfg[kind][key]=val;await ref.set(cfg);S.cfg=cfg;return cfg}
+async function saveCut(){const v=$("cut").value;if(!v){toast("Choose both a date and a time first.");return}
+  try{const iso=new Date(v).toISOString(),k=rk(adminRound),c=await patchCfg("cut",k,iso);document.activeElement&&document.activeElement.blur();render();
+  toast(c.cut[k]===iso?"Round "+adminRound+" cut-off saved: "+fmt(iso):"Save did not stick, please try again")}catch(e){toast("Could not save: "+(e&&e.message||e))}}
+async function saveByes(){try{await patchCfg("byes",rk(adminRound),chk("bye"));render();toast("Byes saved")}catch(e){toast("Could not save: "+(e&&e.message||e))}}
+async function saveRes(){await db.doc("results/"+rk(adminRound)).set({win:chk("win")})}
+async function clearRes(){await db.doc("results/"+rk(adminRound)).delete()}
+async function reveal(){const n=adminRound,cut=S.cfg.cut[rk(n)];if(!cut||Date.now()<new Date(cut).getTime()){toast("Cut-off hasn't passed yet.");return}
+  const snap=await db.collection("picks").get(),o={};snap.docs.forEach(d=>{const p=(d.data().rounds||{})[rk(n)];if(p&&new Date(p.ts)<=new Date(cut)&&S.players[d.id])o[d.id]={t:p.t}});
+  await db.doc("reveal/"+rk(n)).set({picks:o,at:new Date().toISOString()})}
+async function removePlayer(id){try{await db.doc("players/"+id).set({name:S.players[id].name,removed:true});confirmId=null;toast("Player removed")}catch(e){toast("Could not remove: "+(e&&e.message||e))}}
+async function restorePlayer(id){try{await db.doc("players/"+id).set({name:S.removed[id].name});toast("Player restored")}catch(e){toast("Could not restore: "+(e&&e.message||e))}}
+async function join(){const v=$("nm").value.trim();if(!v)return;await db.doc("players/"+uid).set({name:v})}
+async function save(){const n=selRound,cut=S.cfg.cut[rk(n)];if(!cut||Date.now()>=new Date(cut).getTime())return;
+  const r=S.mine.rounds||{},old=r[rk(n)],ts=new Date().toISOString();
+  r[rk(n)]={t:selTeam,ts,log:[...(old?old.log||[]:[]),{t:selTeam,ts}]};S.mine={name:S.players[uid].name,rounds:r};
+  await db.doc("picks/"+uid).set(S.mine);render()}
+const sub=(path,fn)=>db.doc(path).onSnapshot(s=>{fn(s);render()},()=>{});
+(async()=>{
+  const timer=setTimeout(()=>{if(!loaded){$("app").innerHTML='<div class="card">Please open this page signed in to Claude to take part.</div>'}},10000);
+  [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!db||!user){return}
+  uid=await user.id();isAdmin=(await user.isOwner())||(await user.canEdit());
+  db.doc("config/main").onSnapshot(s=>{const d=s.data();if(d)S.cfg={cut:d.cut||{},byes:d.byes||{}};loaded=true;clearTimeout(timer);render()},()=>{});
+  db.collection("results").onSnapshot(q=>{S.res={};q.docs.forEach(d=>S.res[d.id]=d.data());render()});
+  db.collection("reveal").onSnapshot(q=>{S.rev={};q.docs.forEach(d=>S.rev[d.id]=d.data());render()});
+  db.collection("players").onSnapshot(q=>{S.players={};S.removed={};q.docs.forEach(d=>{const x=d.data();(x.removed?S.removed:S.players)[d.id]=x});render()});
+  sub("picks/"+uid,s=>{S.mine=s.data()||{rounds:{}}});
+  if(isAdmin)db.collection("picks").onSnapshot(q=>{S.picks={};q.docs.forEach(d=>S.picks[d.id]=d.data())});
+  render();
+})();
+</script></body></html>
